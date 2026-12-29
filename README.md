@@ -93,9 +93,8 @@ terraform destroy
 
 
 ## 🚀 Como Executar o Projeto Passo a Passo
-```
 
-```
+<br>
 
 ## 1. Clonar o repositório
 
