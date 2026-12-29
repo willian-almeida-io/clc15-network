@@ -3,34 +3,33 @@ resource "aws_vpc" "terraform_vpc" {
   instance_tenancy = "default"
 
   tags = {
-    Name = "clc15-tf-vpc"
-    CC = "123456"
+    Name  = "clc15-tf-vpc"
+    CC    = "123456"
     Owner = "Devops"
   }
 }
 
-# Correcao primeira issue
-resource "aws_flow_log" "example" {
-  log_destination      = "arn:aws:s3:::clc15-willian-terraform"
+# VPC Flow Logs para auditoria e observabilidade de tráfego
+resource "aws_flow_log" "vpc_flow_logs" {
+  log_destination      = var.flow_logs_bucket_arn
   log_destination_type = "s3"
   traffic_type         = "ALL"
   vpc_id               = aws_vpc.terraform_vpc.id
 }
 
-# Correcao segunda issue
+# Hardening: restringe regras padrão do Default Security Group
 resource "aws_default_security_group" "default" {
   vpc_id = aws_vpc.terraform_vpc.id
-  
+
   tags = {
     Name = "my-iac-sg"
   }
 }
 
-# CRIA AS 4 SUBNETS EM SUAS RESPECTIVAS AZs ##
-
+# Subnets na Zona de Disponibilidade us-east-1a
 resource "aws_subnet" "subnet_public_1a" {
-  vpc_id     = aws_vpc.terraform_vpc.id
-  cidr_block = "10.0.1.0/24"
+  vpc_id            = aws_vpc.terraform_vpc.id
+  cidr_block        = "10.0.1.0/24"
   availability_zone = "us-east-1a"
 
   tags = {
@@ -39,8 +38,8 @@ resource "aws_subnet" "subnet_public_1a" {
 }
 
 resource "aws_subnet" "subnet_private_1a" {
-  vpc_id     = aws_vpc.terraform_vpc.id
-  cidr_block = "10.0.100.0/24"
+  vpc_id            = aws_vpc.terraform_vpc.id
+  cidr_block        = "10.0.100.0/24"
   availability_zone = "us-east-1a"
 
   tags = {
@@ -48,13 +47,10 @@ resource "aws_subnet" "subnet_private_1a" {
   }
 }
 
-
-#CRIA SUBNETS NA ZONA 1B
-
-
+# Subnets na Zona de Disponibilidade us-east-1b
 resource "aws_subnet" "subnet_public_1b" {
-  vpc_id     = aws_vpc.terraform_vpc.id
-  cidr_block = "10.0.2.0/24"
+  vpc_id            = aws_vpc.terraform_vpc.id
+  cidr_block        = "10.0.2.0/24"
   availability_zone = "us-east-1b"
 
   tags = {
@@ -63,8 +59,8 @@ resource "aws_subnet" "subnet_public_1b" {
 }
 
 resource "aws_subnet" "subnet_private_1b" {
-  vpc_id     = aws_vpc.terraform_vpc.id
-  cidr_block = "10.0.200.0/24"
+  vpc_id            = aws_vpc.terraform_vpc.id
+  cidr_block        = "10.0.200.0/24"
   availability_zone = "us-east-1b"
 
   tags = {
@@ -72,7 +68,7 @@ resource "aws_subnet" "subnet_private_1b" {
   }
 }
 
-## Cria um Internet Gateway e associa na VPC ##
+# Internet Gateway associado à VPC
 resource "aws_internet_gateway" "tf_igw" {
   vpc_id = aws_vpc.terraform_vpc.id
 
@@ -81,8 +77,7 @@ resource "aws_internet_gateway" "tf_igw" {
   }
 }
 
-# CRIA A TABELA DE ROTA PUBLICA APONTANDO PARA O IGW #
-
+# Tabela de rotas pública apontando para o Internet Gateway
 resource "aws_route_table" "tf_public_rt" {
   vpc_id = aws_vpc.terraform_vpc.id
 
@@ -96,8 +91,7 @@ resource "aws_route_table" "tf_public_rt" {
   }
 }
 
-## ASSOCIA A RT PUBLICA NAS SUBNETS PUBLICAS ##
-
+# Associação da tabela de rotas pública às subnets públicas
 resource "aws_route_table_association" "public_1a_association" {
   subnet_id      = aws_subnet.subnet_public_1a.id
   route_table_id = aws_route_table.tf_public_rt.id
@@ -108,18 +102,16 @@ resource "aws_route_table_association" "public_1b_association" {
   route_table_id = aws_route_table.tf_public_rt.id
 }
 
-## CRIA  ELASTIC IPs PARA AS NAT GATEWAY ##
-
+# Elastic IPs dedicados para os NAT Gateways
 resource "aws_eip" "tf_ip_nat_1a" {
-  domain   = "vpc"
+  domain = "vpc"
 }
 
 resource "aws_eip" "tf_ip_nat_1b" {
-  domain   = "vpc"
+  domain = "vpc"
 }
 
-## CRIA AS NAT EM SUAS  RESPECTIVAS SUBNETS PUBLICAS ##
-
+# NAT Gateways distribuídos nas subnets públicas por AZ
 resource "aws_nat_gateway" "tf_natgateway_1a" {
   allocation_id = aws_eip.tf_ip_nat_1a.id
   subnet_id     = aws_subnet.subnet_public_1a.id
@@ -127,7 +119,7 @@ resource "aws_nat_gateway" "tf_natgateway_1a" {
   tags = {
     Name = "tf-natgw-1a"
   }
-  
+
   depends_on = [aws_internet_gateway.tf_igw]
 }
 
@@ -138,17 +130,17 @@ resource "aws_nat_gateway" "tf_natgateway_1b" {
   tags = {
     Name = "tf-natgw-1b"
   }
+
   depends_on = [aws_internet_gateway.tf_igw]
 }
 
-## CRIA TABELA DE ROTAS PRIVADAS PARA SUBNETS 1A E 1B ##
-
+# Tabelas de rotas privadas apontando para os respectivos NAT Gateways
 resource "aws_route_table" "tf_private_rt_1a" {
   vpc_id = aws_vpc.terraform_vpc.id
 
   route {
-    cidr_block = "0.0.0.0/0"
-    gateway_id = aws_nat_gateway.tf_natgateway_1a.id
+    cidr_block     = "0.0.0.0/0"
+    nat_gateway_id = aws_nat_gateway.tf_natgateway_1a.id
   }
 
   tags = {
@@ -160,8 +152,8 @@ resource "aws_route_table" "tf_private_rt_1b" {
   vpc_id = aws_vpc.terraform_vpc.id
 
   route {
-    cidr_block = "0.0.0.0/0"
-    gateway_id = aws_nat_gateway.tf_natgateway_1b.id
+    cidr_block     = "0.0.0.0/0"
+    nat_gateway_id = aws_nat_gateway.tf_natgateway_1b.id
   }
 
   tags = {
@@ -169,8 +161,7 @@ resource "aws_route_table" "tf_private_rt_1b" {
   }
 }
 
-## Associa as tabelas de rotas privadas nas subnets privadas##
-
+# Associação das tabelas de rotas privadas às subnets privadas
 resource "aws_route_table_association" "private_1a_association" {
   subnet_id      = aws_subnet.subnet_private_1a.id
   route_table_id = aws_route_table.tf_private_rt_1a.id
@@ -180,8 +171,3 @@ resource "aws_route_table_association" "private_1b_association" {
   subnet_id      = aws_subnet.subnet_private_1b.id
   route_table_id = aws_route_table.tf_private_rt_1b.id
 }
-
-
-
-
-
