@@ -198,7 +198,7 @@ terraform destroy
 | `aws_route_table_association.public_1b_association` | Associação da subnet pública da AZ 1b à tabela de rotas. |
 | `aws_route_table_association.private_1a_association` | Associação da subnet privada da AZ 1a à tabela de rotas. |
 | `aws_route_table_association.private_1b_association` | Associação da subnet privada da AZ 1b à tabela de rotas. |
-| `aws_flow_log.example` | Configuração de VPC Flow Logs com destino em um bucket S3. |
+| `aws_flow_log.vpc_flow_logs` | Configuração de VPC Flow Logs com destino em um bucket S3. |
 | `aws_default_security_group.default` | Gerenciamento das regras do Security Group padrão da VPC. |
 
 ### Outputs
