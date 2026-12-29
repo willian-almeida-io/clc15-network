@@ -2,7 +2,8 @@
 
 [![Terraform](https://img.shields.io/badge/Terraform-1.5%2B-623CE4?logo=terraform&logoColor=white)](https://www.terraform.io/)
 [![AWS Provider](https://img.shields.io/badge/AWS_Provider-6.42.0-FF9900?logo=amazon-aws&logoColor=white)](https://registry.terraform.io/providers/hashicorp/aws/latest)
-[![Architecture](https://img.shields.io/badge/Architecture-Multi--AZ-007acc)](#-arquitetura)
+[![Architecture](https://img.shields.io/badge/Architecture-Multi--AZ-007acc)](#-arquitetura-da-solução)
+
 
 Projeto de Infrastructure as Code (IaC) para provisionamento de uma arquitetura de rede corporativa altamente disponível, segura e resiliente na AWS, projetada para suportar workloads de missão crítica com isolamento de tráfego e conformidade de segurança.
 
