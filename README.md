@@ -149,8 +149,6 @@ Provisione os recursos definidos na configuração do Terraform:
 terraform apply tfplan
 ```
 
-Revise o plano e confirme a operação quando solicitado.
-
 ## 6. Destruir a infraestrutura
 
 Após concluir os testes, remova os recursos gerenciados pelo Terraform para evitar custos desnecessários:
