@@ -94,12 +94,6 @@ terraform destroy
 
 ## 🚀 Como Executar o Projeto Passo a Passo
 
-### Pré-requisitos
-* Ter o **Terraform** instalado (versão >= 1.5).
-* Ter a **AWS CLI** instalada e autenticada com suas credenciais (`aws configure`).
-* Ter o bucket S3 pré-criado para o backend remoto (`clc15-willian-terraform`).
-
----
 
 ## 1. Clonar o repositório
 
@@ -113,7 +107,11 @@ cd clc15-network
 ## 2. Inicializar o Terraform
 
 ```bash
-terraform init
+terraform init \
+  -backend-config="bucket=SEU-BUCKET-TERRAFORM-STATE" \
+  -backend-config="key=clc15-network/terraform.tfstate" \
+  -backend-config="region=us-east-1"
+
 ```
 
 
@@ -123,7 +121,7 @@ terraform init
 Verifique a formatação e valide os arquivos de configuração do Terraform:
 
 ```bash
-terraform fmt -check
+terraform fmt -check 
 terraform validate
 ```
 
@@ -138,7 +136,8 @@ terraform fmt -recursive
 Gere um plano para visualizar os recursos que serão criados, modificados ou destruídos na AWS:
 
 ```bash
-terraform plan
+terraform plan -out=tfplan
+
 ```
 
 ## 5. Aplicar a infraestrutura
@@ -146,7 +145,7 @@ terraform plan
 Provisione os recursos definidos na configuração do Terraform:
 
 ```bash
-terraform apply
+terraform apply tfplan
 ```
 
 Revise o plano e confirme a operação quando solicitado.
@@ -191,9 +190,9 @@ terraform destroy
 | `aws_eip.tf_ip_nat_1b` | Elastic IP destinado à NAT Gateway da AZ 1b. |
 | `aws_nat_gateway.tf_natgateway_1a` | NAT Gateway para acesso de saída à internet na AZ 1a. |
 | `aws_nat_gateway.tf_natgateway_1b` | NAT Gateway para acesso de saída à internet na AZ 1b. |
-| `aws_route_table.tf_public_rt` | Tabela de rotas públicas com rota padrão para o Internet Gateway. |
-| `aws_route_table.tf_private_rt_1a` | Tabela de rotas privadas com saída pela NAT Gateway da AZ 1a. |
-| `aws_route_table.tf_private_rt_1b` | Tabela de rotas privadas com saída pela NAT Gateway da AZ 1b. |
+| `aws_route_table.tf_public_rt` | Tabela de rotas públicas apontando 0.0.0.0/0 para o IGW. |
+| `aws_route_table.tf_private_rt_1a` | Tabelas de rotas privadas apontando 0.0.0.0/0 para o respectivo NAT Gateway. |
+| `aws_route_table.tf_private_rt_1b` | Tabelas de rotas privadas apontando 0.0.0.0/0 para o respectivo NAT Gateway. |
 | `aws_route_table_association.public_1a_association` | Associação da subnet pública da AZ 1a à tabela de rotas. |
 | `aws_route_table_association.public_1b_association` | Associação da subnet pública da AZ 1b à tabela de rotas. |
 | `aws_route_table_association.private_1a_association` | Associação da subnet privada da AZ 1a à tabela de rotas. |
@@ -207,10 +206,10 @@ terraform destroy
 |---|---|
 | `vpc_id` | Identificador único da VPC provisionada na AWS. |
 
-Para consultar o ID da VPC após o provisionamento, execute:
+Para consultar os outputs após o apply, execute:
 
 ```bash
-terraform output vpc_id
+terraform output 
 ```
 
 ### Observações técnicas
